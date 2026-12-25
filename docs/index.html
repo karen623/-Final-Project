@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oops2Fixed 校園報修系統</title>
+<meta name="description" content="校園報修系統網頁展示版：線上報修、進度查詢、維修接案與月曆排程。">
+<style>
+:root{--cream:#fdf1dc;--input:#ffebc8;--btn:#fde1bf;--tan:#d2b48c;--line:#d38f65;--soft:#e6cfae;--pink:#ffcccc;--ink:#40301f;--mute:#755b41;--white:#fffaf2}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#faf0e6;color:var(--ink);font:16px/1.65 "Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.3}
+h2{font-size:clamp(21px,3.4vw,28px);line-height:1.35}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:9px 18px;cursor:pointer}
+button:hover{background:#fbd3a5}
+:focus-visible{outline:3px solid #8a4f28;outline-offset:2px}
+input,select,textarea{width:100%;background:var(--input);border:1px solid var(--soft);border-radius:6px;padding:9px 11px}
+textarea{min-height:150px;resize:vertical}
+label{display:block;font-weight:700}
+label>input,label>select,label>textarea{display:block;margin-top:5px;font-weight:400}
+main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:22px 18px 34px;display:flex;flex-direction:column}
+.view{flex:1;display:flex;flex-direction:column;gap:18px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.panel{background:var(--cream);border:1px solid var(--soft);border-radius:10px;padding:20px}
+.mute{color:var(--mute)}
+.err{color:#a3291c;font-weight:700;min-height:1.65em}
+/* 首頁 */
+.roles{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:340px}
+.roles button{background:var(--tan);border:2px solid #be8c64;font-weight:700;font-size:clamp(20px,4vw,30px)}
+.roles button:hover{background:#c9a775}
+.roles small{display:block;font-size:15px;font-weight:400;margin-top:4px}
+/* 使用者 */
+.user{flex:1;display:grid;grid-template-columns:1fr 190px;gap:18px}
+.stack{display:grid;gap:18px;align-content:start}
+.actions{background:var(--btn);border-radius:10px;padding:18px;display:grid;gap:16px;align-content:start}
+.scroll{margin-top:12px;max-height:230px;overflow:auto;background:var(--white);border:1px solid var(--soft);border-radius:6px}
+.note{padding:11px 14px;border-bottom:1px solid var(--soft)}
+.note:last-child{border:0}
+.hot{display:flex;width:100%;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--soft);border-radius:0;background:none;text-align:left}
+.hot:last-child{border:0}
+.hot span:last-child{flex:none}
+/* 表單 */
+.two{display:grid;grid-template-columns:1fr 1.5fr;gap:22px}
+.fields{display:grid;gap:16px;align-content:start}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.preview{max-width:100%;max-height:170px;border-radius:6px;display:block;margin-top:10px}
+.search{display:flex;gap:10px;align-items:end;max-width:420px}
+.search label{flex:1}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
+dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+.status{display:inline-block;padding:1px 11px;border-radius:99px;font-size:14px;font-weight:700;background:#f6d5cb;color:#7c2b17}
+.status.s1{background:#fbe39d;color:#5e4500}.status.s2{background:#d3e6c4;color:#2c5018}
+details{background:var(--white);border:1px solid var(--soft);border-radius:8px;padding:11px 15px}
+details+details{margin-top:10px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:9px 0 4px;white-space:pre-wrap}
+/* 維修人員 */
+.staffbar{background:var(--pink);border-radius:10px;padding:12px;text-align:center}
+.menu{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-height:280px}
+.menu button{font-size:20px;font-weight:700}
+.menu small{display:block;font-size:14px;font-weight:400}
+.case{display:flex;justify-content:space-between;align-items:center;gap:18px}
+.case button{flex:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal b{text-align:center}
+.cal button{padding:6px 2px;min-height:58px;background:var(--white);border-color:var(--soft)}
+.cal button.has{background:var(--btn);border-color:var(--line);font-weight:700}
+.cal small{display:block;font-size:12px;line-height:1.3}
+/* 對話框、頁尾 */
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--cream);color:inherit;padding:24px;width:min(460px,calc(100vw - 32px));max-height:85vh;overflow:auto}
+dialog::backdrop{background:rgba(64,48,31,.45)}
+dialog form{display:grid;gap:15px}
+dialog fieldset{border:0;padding:0;margin:0}
+dialog fieldset label{font-weight:400;padding:4px 0}
+dialog fieldset input{display:inline;width:auto;margin:0 7px 0 0}
+.end{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+footer{background:#4f3827;color:#fdf3e4;font-size:14px;padding:10px 16px;display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center;align-items:center}
+footer button,footer a{background:none;border:0;color:inherit;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+footer button:hover{background:none}
+footer :focus-visible{outline-color:#fff}
+@media(max-width:680px){
+ .user,.two{grid-template-columns:1fr}
+ .actions{order:-1;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+ .actions button{padding:10px 4px}
+ .menu{grid-template-columns:1fr 1fr}
+ .cal{gap:3px}.cal button{min-height:50px}.cal small{font-size:11px}
+ .panel{padding:15px}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer><span>網頁展示版，資料皆為虛構</span><button type="button" data-act="reset">重設資料</button><a href="https://github.com/karen623/-Final-Project" target="_blank" rel="noopener">原始碼</a></footer>
+<dialog id="dlg"></dialog>
+<script>
+(() => {
+'use strict';
+const KEY = 'oops2fixed-demo-v1';
+const STATUS = ['尚未維修', '維修中', '維修完成'];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const day = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const time = d => `${day(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+
+// ---- 資料：欄位對照 database/schema.sql，存在瀏覽器的 localStorage ----
+function seed() {
+  const r = (id, category, location, place, situation, status, queries, days) =>
+    ({ id, category, location, place, situation, status, queries, created: time(ago(days)) });
+  return {
+    locations: ['教學大樓', '圖書館', '學生宿舍', '體育館', '行政大樓'],
+    categories: ['水電', '冷氣空調', '門窗家具', '網路設備', '其他'],
+    reports: [
+      r(1, '冷氣空調', '教學大樓', '3 樓 305 教室', '冷氣開啟後只有送風，溫度降不下來。', STATUS[1], 18, 6),
+      r(2, '水電', '學生宿舍', 'B 棟 2 樓浴室', '最裡面的洗手台水龍頭持續滴水。', STATUS[2], 12, 9),
+      r(3, '網路設備', '圖書館', '2 樓自習區靠窗座位', '無線網路訊號不穩，約十分鐘會斷線一次。', STATUS[0], 25, 3),
+      r(4, '門窗家具', '教學大樓', '1 樓 102 教室後門', '門把鬆脫，從裡面不容易打開。', STATUS[0], 7, 2),
+      r(5, '水電', '體育館', '羽球場入口', '兩盞燈不亮，晚上視線不佳。', STATUS[0], 4, 1)
+    ],
+    accepted: [{ report: 1, date: day(new Date()) }, { report: 2, date: day(ago(3)) }],
+    announces: [
+      { title: '報修小提醒', content: '填寫地點時請寫到樓層與教室編號，維修人員會更快找到位置。' },
+      { title: '教學大樓冷氣保養', content: '本週六上午進行冷氣保養，期間 3 樓教室暫停使用。' }
+    ],
+    qa: [
+      { q: '報修後多久會處理？', a: '維修人員接案後會更新進度，可用回報編號在「進度查詢」查看。' },
+      { q: '一定要上傳照片嗎？', a: '不一定，但附上照片能幫助維修人員先判斷需要的工具與零件。' },
+      { q: '同一個問題已經有人報修了怎麼辦？', a: '可以先看首頁的熱門進度查詢，確認處理狀態後再決定是否回報。' }
+    ]
+  };
+}
+let db;
+try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* 讀不到就用預設資料 */ }
+if (!db || !db.reports) db = seed();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 只保留在記憶體 */ } };
+const report = id => db.reports.find(r => r.id === Number(id));
+const badge = s => `<span class="status s${STATUS.indexOf(s)}">${esc(s)}</span>`;
+
+let staff = false, month = new Date(), checkId = '';
+
+// ---- 畫面 ----
+const head = (title, back) => `<div class="head"><h1 tabindex="-1">${title}</h1><button type="button" data-go="${back}">返回</button></div>`;
+const options = (list, hint) => `<option value="">${hint}</option>` + list.map(x => `<option>${esc(x)}</option>`).join('');
+
+const views = {
+  start: () => `<div class="head"><div><h1 tabindex="-1">校園報修系統</h1><p class="mute">選擇身分開始使用</p></div></div>
+    <div class="roles"><button type="button" data-go="user"><span>使用者<small>報修、查進度、看公告</small></span></button>
+    <button type="button" data-act="login"><span>維修人員<small>接案、排程、回報進度</small></span></button></div>`,
+
+  user: () => `${head('使用者頁面', 'start')}<div class="user"><div class="stack">
+    <section class="panel"><h2>最新公告</h2><div class="scroll">${db.announces.slice(-10).reverse().map(a =>
+      `<div class="note"><strong>【${esc(a.title)}】</strong><p>${esc(a.content)}</p></div>`).join('')}</div></section>
+    <section class="panel"><h2>熱門進度查詢</h2><div class="scroll">${[...db.reports].sort((a, b) => b.queries - a.queries).slice(0, 10).map((r, i) =>
+      `<button type="button" class="hot" data-hot="${r.id}"><span>${i + 1}. 回報編號 ${r.id}，${esc(r.location)} ${esc(r.category)}</span><span class="mute">${r.queries} 次</span></button>`).join('')}</div></section></div>
+    <nav class="actions" aria-label="使用者功能"><button type="button" data-go="report">我要報修</button><button type="button" data-go="check">進度查詢</button><button type="button" data-go="faq">Q&amp;A</button></nav></div>`,
+
+  report: () => `${head('回報', 'user')}<form class="panel two" data-form="report" novalidate>
+    <div class="fields"><label>報修類別<select name="category">${options(db.categories, '請選擇故障類型')}</select></label>
+    <label>故障地點<select name="location">${options(db.locations, '請選擇地點')}</select></label>
+    <label>照片（選填，JPG 或 PNG）<input type="file" name="photo" accept="image/png,image/jpeg"></label>
+    <p class="mute">展示版只在本頁預覽照片，不會上傳或保存。</p><img class="preview" id="preview" alt="照片預覽" hidden></div>
+    <div class="fields"><label>地點描述<input name="place" maxlength="100" placeholder="例如：3 樓 305 教室"></label>
+    <label>問題描述<textarea name="situation" maxlength="500"></textarea></label>
+    <p class="err" role="alert"></p><button>送出</button></div></form>`,
+
+  check: () => `${head('查詢維修進度', 'user')}<form class="search" data-form="check"><label>輸入回報編號<input name="id" inputmode="numeric" value="${esc(checkId)}"></label><button>查詢</button></form>
+    <section class="panel" id="result" aria-live="polite"><p class="mute">輸入編號後按查詢。可以先試試 1 到 5。</p></section>`,
+
+  faq: () => `${head('Q&amp;A', 'user')}<section>${db.qa.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('') || '<p class="mute">目前沒有問題。</p>'}</section>`,
+
+  staff: () => `<div class="staffbar"><h1 tabindex="-1">維修頁面</h1></div><div class="menu">
+    <button type="button" data-go="schedule"><span>待維修<small>月曆與進度回報</small></span></button>
+    <button type="button" data-go="accept"><span>接案系統<small>${pending().length} 件待接</small></span></button>
+    <button type="button" data-go="qa"><span>設定 Q&amp;A<small>新增、修改、刪除</small></span></button>
+    <button type="button" data-go="announce"><span>發布公告<small>顯示在使用者頁面</small></span></button></div>
+    <div class="end"><button type="button" data-act="logout">登出</button></div>`,
+
+  schedule: () => {
+    const y = month.getFullYear(), m = month.getMonth(), total = new Date(y, m + 1, 0).getDate();
+    let cells = '日一二三四五六'.split('').map(d => `<b>${d}</b>`).join('') + '<span></span>'.repeat(new Date(y, m, 1).getDay());
+    for (let d = 1; d <= total; d++) {
+      const key = `${y}-${pad(m + 1)}-${pad(d)}`, n = db.accepted.filter(a => a.date === key).length;
+      cells += `<button type="button" data-day="${key}" class="${n ? 'has' : ''}">${d}<small>${n ? n + ' 件' : '&nbsp;'}</small></button>`;
+    }
+    return `${head('待維修', 'staff')}<div class="panel"><div class="head" style="margin-bottom:14px"><button type="button" data-month="-1" aria-label="上個月">&lt;</button><h2>${y} 年 ${m + 1} 月</h2><button type="button" data-month="1" aria-label="下個月">&gt;</button></div><div class="cal">${cells}</div></div>`;
+  },
+
+  accept: () => `${head('接案系統', 'staff')}${pending().map(r => `<article class="panel case"><dl><dt>案件編號</dt><dd>${r.id}</dd><dt>地點類別</dt><dd>${esc(r.location)}</dd><dt>報修類型</dt><dd>${esc(r.category)}</dd><dt>地點描述</dt><dd>${esc(r.place)}</dd><dt>狀況描述</dt><dd>${esc(r.situation)}</dd></dl><button type="button" data-accept="${r.id}">接受</button></article>`).join('') || '<p class="panel">目前沒有待接的案件。</p>'}`,
+
+  qa: () => `${head('設定 Q&amp;A', 'staff')}<div><button type="button" data-qa="-1">新增問題</button></div><section>${db.qa.map((x, i) => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p><div class="end"><button type="button" data-qa="${i}">修改</button><button type="button" data-del="${i}">刪除</button></div></details>`).join('') || '<p class="mute">目前沒有問題。</p>'}</section>`,
+
+  announce: () => `${head('發布公告', 'staff')}<form class="panel fields" data-form="announce" novalidate><label>標題<input name="title" maxlength="60"></label><label>內文<textarea name="content" maxlength="500"></textarea></label><p class="err" role="alert"></p><div class="end"><button>發布</button></div></form>`
+};
+const STAFF_ONLY = ['staff', 'schedule', 'accept', 'qa', 'announce'];
+function pending() { return db.reports.filter(r => !db.accepted.some(a => a.report === r.id)).sort((a, b) => b.id - a.id); }
+
+function render(focus) {
+  let name = location.hash.slice(1) || 'start';
+  if (!views[name]) name = 'start';
+  if (STAFF_ONLY.includes(name) && !staff) name = 'start';
+  $('#app').innerHTML = `<div class="view">${views[name]()}</div>`;
+  if (focus) { $('#app h1')?.focus({ preventScroll: true }); scrollTo(0, 0); }
+}
+function go(name) { if (location.hash === '#' + name) render(true); else location.hash = name; }
+addEventListener('hashchange', () => render(true));
+
+// ---- 對話框 ----
+const dlg = $('#dlg');
+function open(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+const info = (title, text) => open(`<form method="dialog"><h2>${title}</h2><p>${text}</p><div class="end"><button>知道了</button></div></form>`);
+
+// ---- 動作 ----
+function check(id) {
+  const box = $('#result'), r = /^\d+$/.test(id) && report(id);
+  checkId = id;
+  if (!r) { box.innerHTML = `<p>${id ? `找不到編號 ${esc(id)} 的回報，請確認編號是否正確。` : '請輸入回報編號。'}</p>`; return; }
+  r.queries++; save();
+  box.innerHTML = `<dl><dt>回報編號</dt><dd>${r.id}</dd><dt>狀況描述</dt><dd>${esc(r.situation)}</dd><dt>地點描述</dt><dd>${esc(r.location)}，${esc(r.place)}</dd><dt>回報時間</dt><dd>${esc(r.created)}</dd><dt>維修進度</dt><dd>${badge(r.status)}</dd></dl>`;
+}
+function showDay(date) {
+  const list = db.accepted.filter(a => a.date === date).map(a => report(a.report));
+  if (!list.length) return info('查無資料', '這天沒有案件資料。');
+  open(`<h2>${date} 的案件</h2>${list.map(r => `<form data-form="status" data-id="${r.id}" style="margin-top:16px"><dl><dt>編號</dt><dd>${r.id}</dd><dt>類別</dt><dd>${esc(r.category)}</dd><dt>地點</dt><dd>${esc(r.location)}，${esc(r.place)}</dd><dt>狀況</dt><dd>${esc(r.situation)}</dd></dl>
+    <fieldset><legend><strong>維修狀態</strong></legend>${STATUS.map(s => `<label><input type="radio" name="status" value="${s}"${s === r.status ? ' checked' : ''}>${s}</label>`).join('')}</fieldset><div class="end"><button>更新進度</button></div></form>`).join('')}<div class="end" style="margin-top:12px"><button type="button" data-act="close">關閉</button></div>`);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) { if (d.go === 'check') checkId = ''; go(d.go); }
+  else if (d.hot) { checkId = d.hot; go('check'); setTimeout(() => check(d.hot), 60); }
+  else if (d.month) { month = new Date(month.getFullYear(), month.getMonth() + Number(d.month), 1); render(); }
+  else if (d.day) showDay(d.day);
+  else if (d.accept) { db.accepted.push({ report: Number(d.accept), date: day(new Date()) }); save(); render(); info('成功接案', '案件已排入今天的月曆。'); }
+  else if (d.qa) {
+    const x = db.qa[d.qa] || { q: '', a: '' };
+    open(`<form data-form="qa" data-i="${d.qa}" novalidate><h2>${d.qa < 0 ? '新增' : '修改'} Q&amp;A</h2><label>問題<input name="q" value="${esc(x.q)}"></label><label>答案<textarea name="a">${esc(x.a)}</textarea></label><p class="err" role="alert"></p><div class="end"><button type="button" data-act="close">取消</button><button>儲存</button></div></form>`);
+  }
+  else if (d.del) open(`<h2>刪除這個問題？</h2><p>${esc(db.qa[d.del].q)}</p><div class="end" style="margin-top:16px"><button type="button" data-act="close">取消</button><button type="button" data-delok="${d.del}">刪除</button></div>`);
+  else if (d.delok) { db.qa.splice(d.delok, 1); save(); dlg.close(); render(); }
+  else if (d.act === 'close') dlg.close();
+  else if (d.act === 'login') open(`<form data-form="login" novalidate><h2>維修人員登入</h2><label>使用者名稱<input name="u" value="demo" autocomplete="off"></label><label>密碼<input name="p" type="password" value="demo1234" autocomplete="off"></label><p class="mute">已填好示範帳號，直接登入即可。</p><p class="err" role="alert"></p><div class="end"><button type="button" data-act="close">取消</button><button>登入</button></div></form>`);
+  else if (d.act === 'logout') { staff = false; go('start'); }
+  else if (d.act === 'reset') { try { localStorage.removeItem(KEY); } catch (err) { /* 無需處理 */ } db = seed(); staff = false; month = new Date(); go('start'); }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.name !== 'photo') return;
+  const f = e.target.files[0], img = $('#preview');
+  if (img.src) URL.revokeObjectURL(img.src);
+  img.hidden = !f; if (f) img.src = URL.createObjectURL(f);
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target, kind = f.dataset.form; if (!kind) return;
+  e.preventDefault();
+  const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x]));
+  const fail = msg => { f.querySelector('.err').textContent = msg; };
+  if (kind === 'report') {
+    if (!v.category || !v.location) return fail('請選擇報修類別與故障地點。');
+    if (!v.place || !v.situation) return fail('請填寫地點描述與問題描述。');
+    const id = Math.max(0, ...db.reports.map(r => r.id)) + 1;
+    db.reports.push({ id, category: v.category, location: v.location, place: v.place, situation: v.situation, status: STATUS[0], queries: 0, created: time(new Date()) });
+    save(); go('user'); info('送出成功', `你的回報編號是 <strong>${id}</strong>，可用來查詢維修進度。`);
+  } else if (kind === 'check') check(v.id);
+  else if (kind === 'login') {
+    if (v.u !== 'demo' || v.p !== 'demo1234') return fail('登入失敗，請使用 demo / demo1234。');
+    staff = true; dlg.close(); go('staff');
+  } else if (kind === 'status') {
+    report(f.dataset.id).status = v.status; save(); info('進度已更新', `案件 ${f.dataset.id}：${badge(v.status)}`);
+  } else if (kind === 'qa') {
+    if (!v.q || !v.a) return fail('請填寫問題與答案。');
+    if (f.dataset.i < 0) db.qa.push({ q: v.q, a: v.a }); else db.qa[f.dataset.i] = { q: v.q, a: v.a };
+    save(); dlg.close(); render();
+  } else if (kind === 'announce') {
+    if (!v.title || !v.content) return fail('請填寫標題與內文。');
+    db.announces.push({ title: v.title, content: v.content }); save(); go('staff'); info('發布成功', '公告已顯示在使用者頁面。');
+  }
+});
+render();
+})();
+</script>
+</body>
+</html>
