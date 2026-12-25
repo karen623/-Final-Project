@@ -5,95 +5,233 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oops2Fixed 校園報修系統</title>
 <meta name="description" content="校園報修系統網頁展示版：線上報修、進度查詢、維修接案與月曆排程。">
+<meta name="theme-color" content="#17513f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2317513f' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ffdf6b' d='M6 9h20v14H6z'/%3E%3Cpath stroke='%2317513f' stroke-width='2' stroke-dasharray='2 2' d='M13 9v14'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
-:root{--cream:#fdf1dc;--input:#ffebc8;--btn:#fde1bf;--tan:#d2b48c;--line:#d38f65;--soft:#e6cfae;--pink:#ffcccc;--ink:#40301f;--mute:#755b41;--white:#fffaf2}
+/* 視覺取自台灣校舍走廊：白牆、綠色半腰牆、磨石子地板；報修單是貫穿全站的主角 */
+:root{
+  --wall:#f7f9f6; --dado:#a5cdb9; --enamel:#17513f; --enamel-2:#0f3d2f; --ink:#1b2a25; --mute:#54665f;
+  --line:#cbd8d0; --slip:#ffdf6b; --slip-2:#fff6d2; --paper:#fff; --red:#b3261e; --amber:#8a5200; --ok:#17613f;
+  --display:"Huninn","jf-openhuninn-2.0","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#faf0e6;color:var(--ink);font:16px/1.65 "Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}
-h1,h2,h3,p{margin:0}
-h1{font-size:clamp(26px,5vw,38px);line-height:1.3}
-h2{font-size:clamp(21px,3.4vw,28px);line-height:1.35}
-button,input,select,textarea{font:inherit;color:inherit}
-button{background:var(--btn);border:1px solid var(--line);border-radius:8px;padding:9px 18px;cursor:pointer}
-button:hover{background:#fbd3a5}
-:focus-visible{outline:3px solid #8a4f28;outline-offset:2px}
-input,select,textarea{width:100%;background:var(--input);border:1px solid var(--soft);border-radius:6px;padding:9px 11px}
-textarea{min-height:150px;resize:vertical}
-label{display:block;font-weight:700}
-label>input,label>select,label>textarea{display:block;margin-top:5px;font-weight:400}
-main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:22px 18px 34px;display:flex;flex-direction:column}
-.view{flex:1;display:flex;flex-direction:column;gap:18px}
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.panel{background:var(--cream);border:1px solid var(--soft);border-radius:10px;padding:20px}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--wall);color:var(--ink);font:400 16px/1.7 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,46px)}
+h2{font-size:24px}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+:focus-visible{outline:3px solid #0b6bcb;outline-offset:3px}
+h1:focus{outline:none}
 .mute{color:var(--mute)}
-.err{color:#a3291c;font-weight:700;min-height:1.65em}
-/* 首頁 */
-.roles{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;min-height:340px}
-.roles button{background:var(--tan);border:2px solid #be8c64;font-weight:700;font-size:clamp(20px,4vw,30px)}
-.roles button:hover{background:#c9a775}
-.roles small{display:block;font-size:15px;font-weight:400;margin-top:4px}
-/* 使用者 */
-.user{flex:1;display:grid;grid-template-columns:1fr 190px;gap:18px}
-.stack{display:grid;gap:18px;align-content:start}
-.actions{background:var(--btn);border-radius:10px;padding:18px;display:grid;gap:16px;align-content:start}
-.scroll{margin-top:12px;max-height:230px;overflow:auto;background:var(--white);border:1px solid var(--soft);border-radius:6px}
-.note{padding:11px 14px;border-bottom:1px solid var(--soft)}
-.note:last-child{border:0}
-.hot{display:flex;width:100%;justify-content:space-between;gap:12px;border:0;border-bottom:1px solid var(--soft);border-radius:0;background:none;text-align:left}
-.hot:last-child{border:0}
-.hot span:last-child{flex:none}
+.err{color:var(--red);font-weight:700}
+.err:empty{display:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 22px;border:1.5px solid var(--enamel);border-radius:4px;background:transparent;color:var(--enamel);font-weight:700;text-decoration:none}
+.btn:hover{background:#e2eee7}
+.btn.main{background:var(--enamel);color:#fff}
+.btn.main:hover{background:var(--enamel-2)}
+.btn.warn{background:var(--red);border-color:var(--red);color:#fff}
+.link{background:none;border:0;padding:6px 0;color:var(--enamel);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+
+/* ---------- 走廊首頁 ---------- */
+#app{flex:1;display:flex;flex-direction:column}
+.hall{--floor:92px;position:relative;flex:1;min-height:600px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,6vw,90px);
+  padding:0 clamp(20px,7vw,110px);
+  background:
+    linear-gradient(var(--enamel),var(--enamel)) 0 calc(100% - var(--floor))/100% 12px no-repeat,
+    linear-gradient(var(--dado),var(--dado)) 0 calc(100% - var(--floor))/100% 200px no-repeat,
+    linear-gradient(#5d9b80,#5d9b80) 0 calc(100% - var(--floor) - 200px)/100% 7px no-repeat,
+    var(--wall)}
+.floor{position:absolute;inset:auto 0 0;height:var(--floor);width:100%}
+.lamp{position:absolute;top:0;left:58%;width:250px;height:58px}
+.intro{align-self:start;padding-top:clamp(56px,12vh,130px);max-width:500px;position:relative}
+.intro h1{font-size:clamp(40px,6.4vw,76px);line-height:1.12;color:var(--enamel)}
+.intro p{font-size:18px;margin-top:16px;max-width:24em}
+.taped{position:absolute;left:clamp(20px,7vw,110px);bottom:calc(var(--floor) + 44px);width:min(330px,34vw);transform:rotate(-2.2deg);text-align:left;padding:0;border:0;background:none;display:block}
+.taped:hover{transform:rotate(0)}
+.taped::before{content:"";position:absolute;z-index:1;top:-11px;left:43%;width:74px;height:23px;background:rgba(236,226,190,.88);transform:rotate(3deg)}
+.doors{align-self:end;display:flex;gap:clamp(18px,3vw,44px);margin-bottom:calc(var(--floor) - 1px);position:relative}
+.door{position:relative;width:clamp(150px,17vw,212px);padding:0;border:0;background:none;display:block;perspective:900px}
+.plate{display:block;margin:0 auto 14px;width:100%;padding:9px 6px 10px;background:var(--enamel);color:#fff;border-radius:3px;font:400 clamp(19px,2vw,25px)/1.3 var(--display);text-align:center;box-shadow:inset 0 0 0 2px var(--enamel),inset 0 0 0 3.5px rgba(255,255,255,.75)}
+.plate small{display:block;font:400 14px/1.5 var(--body)}
+.frame{display:block;position:relative;aspect-ratio:1/1.92;background:#24352f;border:9px solid #e9eee9;border-bottom:0;outline:1.5px solid #9db3a7}
+.glow{position:absolute;inset:0;background:linear-gradient(#fff3bf,#ffe58c)}
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transition:transform .38s cubic-bezier(.3,.1,.2,1)}
+.leaf svg{width:100%;height:100%}
+.door:hover .leaf,.door:focus-visible .leaf{transform:rotateY(-16deg)}
+.door.open .leaf{transform:rotateY(-74deg)}
+
+/* ---------- 內頁 ---------- */
+.bar{background:var(--enamel);color:#fff}
+.bar>div{max-width:1120px;margin:auto;padding:0 24px;display:flex;align-items:stretch;gap:10px 34px;min-height:66px}
+.brand{background:none;border:0;padding:0;font:400 21px/1 var(--display);color:#fff;display:flex;align-items:center}
+.bar nav{display:flex;flex:1;gap:4px}
+.bar nav button{position:relative;background:none;border:0;color:#fff;padding:0 15px;font-weight:500;white-space:nowrap}
+.bar nav button:hover{background:rgba(255,255,255,.1)}
+.bar nav [aria-current]{background:var(--wall)!important;color:var(--enamel);font-weight:700;margin-top:10px;border-radius:4px 4px 0 0}
+.bar .out{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.bar :focus-visible,footer :focus-visible{outline-color:#fff;outline-offset:-4px}
+.page{width:100%;max-width:1120px;margin:0 auto;padding:46px 24px 72px;flex:1}
+.lead{display:flex;justify-content:space-between;align-items:end;gap:14px 40px;flex-wrap:wrap;margin-bottom:32px}
+.lead p{color:var(--mute);margin-top:8px;max-width:36em}
+.split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:56px;align-items:start}
+.sec{margin-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+
+/* 報修單 */
+.slip{position:relative;display:grid;grid-template-columns:92px minmax(0,1fr);width:100%;background:var(--paper);text-align:left;border:1px solid var(--line);border-left:0;filter:drop-shadow(0 1px 0 #b9c8bf)}
+.stub{background:var(--slip);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;border-right:2px dashed #a98a1e;font-size:14px;line-height:1.35}
+.stub b{font:400 38px/1.1 var(--display)}
+.slip .txt{padding:15px 18px 16px;min-width:0;overflow-wrap:anywhere}
+.slip h3{font:700 17px/1.5 var(--body);text-wrap:wrap}
+.slip .meta{font-size:14px;color:var(--mute)}
+.slip .foot{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stack{display:grid;gap:16px}
+button.slip{padding:0;border-width:1px 1px 1px 0}
+button.slip:hover .stub{background:#ffd23d}
+.small{grid-template-columns:70px minmax(0,1fr)}
+.small .stub b{font-size:29px}
+.small .txt{padding:11px 15px}
+.small h3{font-size:16px}
+.state{display:inline-block;font-weight:700;font-size:14px;line-height:1.5;padding:1px 9px;border:1.5px solid;border-radius:3px;background:#fff;white-space:nowrap}
+.s0{color:var(--red)}.s1{color:var(--amber)}.s2{color:var(--ok)}
+/* 進度軌 */
+.track{list-style:none;margin:24px 0 4px;padding:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.track li{position:relative;padding-top:30px;text-align:center;font-size:15px;color:var(--mute)}
+.track li::before{content:"";position:absolute;z-index:1;top:0;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #afc1b7}
+.track li+li::after{content:"";position:absolute;top:9px;right:50%;width:100%;height:3px;background:#afc1b7}
+.track .done{color:var(--ink)}
+.track .done::before{background:var(--enamel);border-color:var(--enamel)}
+.track .done+.done::after{background:var(--enamel)}
+.track .now{font-weight:700;color:var(--ink)}
+.track .now::before{box-shadow:0 0 0 5px var(--slip)}
+
+/* 公佈欄 */
+.board{background:#2f7058;border:10px solid #d9c7a0;padding:20px;display:grid;gap:16px;max-height:470px;overflow:auto}
+.memo{background:#fff;padding:18px 18px 16px;position:relative;overflow-wrap:anywhere}
+.memo::before{content:"";position:absolute;top:7px;left:50%;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.memo h3{font:700 16px/1.5 var(--body);margin-top:4px}
+.memo p{font-size:15px}
+
 /* 表單 */
-.two{display:grid;grid-template-columns:1fr 1.5fr;gap:22px}
-.fields{display:grid;gap:16px;align-content:start}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
-.preview{max-width:100%;max-height:170px;border-radius:6px;display:block;margin-top:10px}
-.search{display:flex;gap:10px;align-items:end;max-width:420px}
-.search label{flex:1}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px}
-dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
-.status{display:inline-block;padding:1px 11px;border-radius:99px;font-size:14px;font-weight:700;background:#f6d5cb;color:#7c2b17}
-.status.s1{background:#fbe39d;color:#5e4500}.status.s2{background:#d3e6c4;color:#2c5018}
-details{background:var(--white);border:1px solid var(--soft);border-radius:8px;padding:11px 15px}
-details+details{margin-top:10px}
-summary{cursor:pointer;font-weight:700}
-details p{margin:9px 0 4px;white-space:pre-wrap}
-/* 維修人員 */
-.staffbar{background:var(--pink);border-radius:10px;padding:12px;text-align:center}
-.menu{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-height:280px}
-.menu button{font-size:20px;font-weight:700}
-.menu small{display:block;font-size:14px;font-weight:400}
-.case{display:flex;justify-content:space-between;align-items:center;gap:18px}
-.case button{flex:none}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cal b{text-align:center}
-.cal button{padding:6px 2px;min-height:58px;background:var(--white);border-color:var(--soft)}
-.cal button.has{background:var(--btn);border-color:var(--line);font-weight:700}
-.cal small{display:block;font-size:12px;line-height:1.3}
-/* 對話框、頁尾 */
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--cream);color:inherit;padding:24px;width:min(460px,calc(100vw - 32px));max-height:85vh;overflow:auto}
-dialog::backdrop{background:rgba(64,48,31,.45)}
-dialog form{display:grid;gap:15px}
-dialog fieldset{border:0;padding:0;margin:0}
-dialog fieldset label{font-weight:400;padding:4px 0}
-dialog fieldset input{display:inline;width:auto;margin:0 7px 0 0}
-.end{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
-footer{background:#4f3827;color:#fdf3e4;font-size:14px;padding:10px 16px;display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:center;align-items:center}
-footer button,footer a{background:none;border:0;color:inherit;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
-footer button:hover{background:none}
-footer :focus-visible{outline-color:#fff}
-@media(max-width:680px){
- .user,.two{grid-template-columns:1fr}
- .actions{order:-1;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
- .actions button{padding:10px 4px}
- .menu{grid-template-columns:1fr 1fr}
- .cal{gap:3px}.cal button{min-height:50px}.cal small{font-size:11px}
- .panel{padding:15px}
+label,.lab{display:block;font-weight:700}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;font-weight:700;margin-bottom:9px}
+input:not([type=radio]),textarea{width:100%;min-height:48px;margin-top:7px;padding:10px 13px;border:1.5px solid #83988d;border-radius:4px;background:#fff;font-weight:400}
+textarea{min-height:136px;resize:vertical;display:block}
+input::placeholder{color:#6d7e76}
+input[type=file]{padding:9px 11px;font-size:15px}
+input::file-selector-button{font:inherit;font-weight:700;border:0;background:#e2eee7;color:var(--enamel);padding:4px 12px;border-radius:3px;margin-right:12px}
+.form{display:grid;gap:28px}
+.kinds{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.opt{position:relative;font-weight:500}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 16px;border:1.5px solid #83988d;border-radius:4px;background:#fff;text-align:center;line-height:1.35}
+.kinds .opt span{flex-direction:column;min-height:98px;padding:12px 4px;font-size:15px}
+.opt svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.opt input:hover+span{border-color:var(--enamel);background:#eef5f1}
+.opt input:checked+span{background:var(--slip);border-color:var(--ink);font-weight:700}
+.opt input:focus-visible+span{outline:3px solid #0b6bcb;outline-offset:3px}
+.wrap{display:flex;flex-wrap:wrap;gap:10px}
+.sticky{position:sticky;top:24px}
+.preview{width:100%;max-height:200px;object-fit:cover;margin-top:12px}
+.find{display:flex;gap:10px;align-items:end;max-width:430px}
+.find label{flex:1}
+.find .btn{min-height:48px}
+
+/* Q&A */
+.faq details{border-bottom:1.5px solid var(--line)}
+.faq details:first-child{border-top:1.5px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;font-weight:700;font-size:18px;padding:18px 44px 18px 2px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before,.faq summary::after{content:"";position:absolute;right:8px;top:calc(50% - 1px);width:18px;height:2.5px;background:var(--enamel)}
+.faq summary::after{transform:rotate(90deg);transition:transform .2s}
+.faq [open] summary::after{transform:none}
+.faq p{padding:0 44px 20px 2px;white-space:pre-wrap;max-width:42em}
+.tools{display:flex;gap:22px;padding-bottom:18px;margin-top:-8px}
+
+/* 月曆 */
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.calhead h2{min-width:8.4em;text-align:center}
+.calhead .btn{width:46px;padding:0;font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border:1px solid var(--line);border-width:1px 0 0 1px;background:#fff}
+.cal>*{border:1px solid var(--line);border-width:0 1px 1px 0}
+.cal b{text-align:center;padding:7px 0;background:#e2eee7;font-size:15px}
+.cal button{background:none;border-radius:0;min-height:78px;padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left}
+.cal button:hover{background:#eef5f1}
+.cal .today i{background:var(--enamel);color:#fff}
+.cal i{font-style:normal;min-width:27px;height:27px;line-height:27px;text-align:center;border-radius:50%;margin:-3px 0 0 -4px}
+.cal em{font-style:normal;font-size:14px;line-height:1.5;background:var(--slip);padding:0 7px;border-left:3px dashed #a98a1e;font-weight:700}
+.cal [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--enamel)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border:1.5px solid var(--enamel);border-radius:4px;overflow:hidden}
+.seg button{border:0;background:#fff;min-height:44px;padding:4px;font-size:15px;color:var(--enamel);font-weight:500}
+.seg button+button{border-left:1.5px solid var(--enamel)}
+.seg button:hover{background:#e2eee7}
+.seg [aria-pressed=true]{background:var(--enamel)!important;color:#fff;font-weight:700}
+.seg :focus-visible{outline-offset:-4px}
+.empty{padding:26px 22px;border:1.5px dashed #83988d;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:17px}
+
+dialog{border:0;border-radius:4px;background:var(--wall);color:inherit;padding:30px;width:min(480px,calc(100vw - 32px));max-height:88vh;overflow:auto;border-top:10px solid var(--enamel)}
+dialog::backdrop{background:rgba(15,40,32,.62)}
+dialog form,.dl{display:grid;gap:20px}
+.end{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+dialog.ticket{background:var(--slip);border:0;padding:0;text-align:center;overflow:visible}
+.torn{padding:34px 28px 28px}
+.torn .no{font:400 128px/1 var(--display);margin:4px 0 8px}
+.tail{background:#fff;padding:24px 28px 28px;border-top:3px dashed #a98a1e;display:grid;gap:18px;transform-origin:50% 0;animation:tear .5s .15s cubic-bezier(.3,1.3,.5,1) both}
+.tail .end{justify-content:center}
+@keyframes tear{from{transform:translateY(-14px) rotate(-1.5deg)}to{transform:none}}
+#toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 22px;border-radius:4px;font-weight:500;max-width:calc(100vw - 32px);z-index:5}
+#toast:empty{display:none}
+
+footer{background:var(--enamel-2);color:#e6f0ea;font-size:14px;padding:8px 24px;display:flex;gap:2px 24px;flex-wrap:wrap;justify-content:center;align-items:center}
+footer button,footer a{background:none;border:0;color:inherit;padding:6px 2px;text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:860px){
+  .split{grid-template-columns:minmax(0,1fr);gap:46px}
+  .sticky{position:static}
+  .taped{display:none}
+  .hall{--floor:64px;grid-template-columns:1fr;min-height:660px}
+  .intro{padding-top:64px}
+  .doors{justify-self:center;margin-top:36px}
+  .lamp{left:50%;width:170px;height:40px}
 }
+@media(min-width:621px) and (max-width:860px){
+  .hall{--floor:96px}
+  .intro{padding-top:110px;max-width:600px}
+  .door{width:min(33vw,270px)}
+  .plate{font-size:28px}
+}
+@media(max-width:620px){
+  .bar>div{flex-wrap:wrap;padding:0 16px;gap:0 12px}
+  .brand{flex:1;min-height:50px;font-size:19px}
+  .bar nav{order:3;flex:0 0 100%;gap:0}
+  .bar nav button{flex:1;padding:0 4px;min-height:46px;font-size:15px}
+  .bar nav [aria-current]{margin-top:4px}
+  .page{padding:32px 16px 56px}
+  .kinds{grid-template-columns:repeat(3,1fr)}
+  .slip{grid-template-columns:74px minmax(0,1fr)}
+  .slip .stub b{font-size:30px}
+  .cal button{min-height:60px;padding:6px 4px;align-items:center}
+  .cal i{margin:-2px 0 0}
+  .cal em{font-size:13px;padding:0 4px;border-left-width:2px}
+  .board{padding:14px;border-width:8px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main id="app"></main>
+<div id="app"></div>
 <footer><span>網頁展示版，資料皆為虛構</span><button type="button" data-act="reset">重設資料</button><a href="https://github.com/karen623/-Final-Project" target="_blank" rel="noopener">原始碼</a></footer>
+<div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
 <script>
 (() => {
@@ -106,6 +244,7 @@ const pad = n => String(n).padStart(2, '0');
 const day = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const time = d => `${day(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+const nice = s => { const [, m, d] = s.split(' ')[0].split('-'); return `${+m} 月 ${+d} 日`; };
 
 // ---- 資料：欄位對照 database/schema.sql，存在瀏覽器的 localStorage ----
 function seed() {
@@ -138,116 +277,175 @@ try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* 讀不到就�
 if (!db || !db.reports) db = seed();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* 只保留在記憶體 */ } };
 const report = id => db.reports.find(r => r.id === Number(id));
-const badge = s => `<span class="status s${STATUS.indexOf(s)}">${esc(s)}</span>`;
+const pending = () => db.reports.filter(r => !db.accepted.some(a => a.report === r.id)).sort((a, b) => b.id - a.id);
+const onDay = key => db.accepted.filter(a => a.date === key).map(a => report(a.report));
 
-let staff = false, month = new Date(), checkId = '';
+let staff = false, month = new Date(), picked = day(new Date()), found = null;
+
+// ---- 圖示 ----
+const ICON = {
+  '水電': '<path d="M6 8h11a7 7 0 0 1 7 7v3h-6v-2a2 2 0 0 0-2-2H6zM11 8V4M8 4h6M21 23c0 1.800-1.300 3-2.500 0"/><path d="M21 22c1.700 2.200 2.500 3.300 2.500 4.500a2.500 2.500 0 0 1-5 0c0-1.200.8-2.300 2.500-4.500z"/>',
+  '冷氣空調': '<path d="M4 7h24v10H4zM8 13h16M10 21c0 2-2 2-2 4M16 21v5M22 21c0 2 2 2 2 4"/>',
+  '門窗家具': '<path d="M8 28V4h16v24M4 28h24M12 8h8v7h-8zM20 20v1"/>',
+  '網路設備': '<path d="M4 13a17 17 0 0 1 24 0M8.500 17.500a11 11 0 0 1 15 0M12.500 22a5 5 0 0 1 7 0M16 26v.1"/>',
+  '其他': '<path d="M20 5a7 7 0 0 0-8 9L4 22l5 5 8-8a7 7 0 0 0 9-8l-4 4-5-1-1-5z"/>'
+};
+const icon = k => `<svg viewBox="0 0 32 32" aria-hidden="true">${ICON[k] || ICON['其他']}</svg>`;
+
+// ---- 元件 ----
+const badge = s => `<span class="state s${STATUS.indexOf(s)}">${esc(s)}</span>`;
+const stub = id => `<span class="stub">編號<b>${id}</b></span>`;
+function slip(r, foot = '') {
+  return `<article class="slip">${stub(r.id)}<div class="txt"><h3>${esc(r.situation)}</h3><p class="meta">${esc(r.location)} ${esc(r.place)}<br>${esc(r.category)}，${nice(r.created)}回報</p>${foot}</div></article>`;
+}
+const track = s => `<ol class="track">${STATUS.map((x, i) => { const n = STATUS.indexOf(s); return `<li class="${i <= n ? 'done' : ''} ${i === n ? 'now' : ''}"${i === n ? ' aria-current="step"' : ''}>${x}</li>`; }).join('')}</ol>`;
+const seg = r => `<div class="seg" role="group" aria-label="編號 ${r.id} 的維修狀態">${STATUS.map((s, i) => `<button type="button" id="st-${r.id}-${i}" data-status="${s}" data-id="${r.id}" aria-pressed="${s === r.status}">${s}</button>`).join('')}</div>`;
+const radios = (name, list, withIcon) => list.map(x => `<label class="opt"><input type="radio" name="${name}" value="${esc(x)}"><span>${withIcon ? icon(x) : ''}${esc(x)}</span></label>`).join('');
+const lead = (title, text = '', side = '') => `<div class="lead"><div><h1 tabindex="-1">${title}</h1>${text ? `<p>${text}</p>` : ''}</div>${side}</div>`;
+const empty = (title, text) => `<div class="empty"><b>${title}</b>${text}</div>`;
+
+const NAV = {
+  user: [['user', '首頁'], ['report', '我要報修'], ['check', '進度查詢'], ['faq', 'Q&amp;A']],
+  staff: [['staff', '今日工作'], ['accept', '接案'], ['schedule', '月曆'], ['qa', 'Q&amp;A'], ['announce', '公告']]
+};
+const isStaff = name => NAV.staff.some(n => n[0] === name);
+
+function terrazzo() {   // 磨石子地板：固定亂數，讓每次畫面一致
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const tones = ['#8d9a93', '#f4f3ec', '#6f857b', '#c9a98c', '#aab5ae'];
+  let chips = '';
+  for (let i = 0; i < 130; i++) {
+    const x = rnd() * 320, y = rnd() * 92, s = 1.5 + rnd() * 4.5, a = rnd() * 360;
+    chips += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})" d="M${-s} 0L${(-s * .2).toFixed(1)} ${(-s * .8).toFixed(1)}L${s.toFixed(1)} ${(-s * .2).toFixed(1)}L${(s * .4).toFixed(1)} ${(s * .7).toFixed(1)}z" fill="${tones[i % 5]}"/>`;
+  }
+  return `<svg class="floor" aria-hidden="true"><defs><pattern id="tz" width="320" height="92" patternUnits="userSpaceOnUse"><path fill="#d5dad4" d="M0 0h320v92H0z"/>${chips}<path d="M320 0v92" stroke="#b99a56" stroke-width="2.500"/></pattern></defs><rect width="100%" height="100%" fill="url(#tz)"/></svg>`;
+}
+const doorUser = '<svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#3f8a6c" d="M0 0h100v200H0z"/><path fill="#d8ecee" stroke="#2c6a52" stroke-width="3" d="M16 18h68v74H16z"/><path stroke="#2c6a52" stroke-width="3" d="M50 18v74M16 55h68"/><path fill="none" stroke="#2c6a52" stroke-width="2.500" d="M16 112h68v66H16z"/><circle cx="90" cy="104" r="4" fill="#e6c873"/></svg>';
+const doorStaff = '<svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#8fa09a" d="M0 0h100v200H0z"/><path fill="#ffdf6b" d="M20 34h60v34H20z"/><path fill="none" stroke="#1b2a25" stroke-width="3.500" stroke-linejoin="round" d="M33 47h34v14H33zM43 47v-5h14v5M33 53h34"/><path stroke="#5f726b" stroke-width="3" d="M20 138h60M20 146h60M20 154h60M20 162h60M20 170h60"/><path fill="none" stroke="#33443d" stroke-width="4" stroke-linecap="round" d="M80 104h12"/></svg>';
 
 // ---- 畫面 ----
-const head = (title, back) => `<div class="head"><h1 tabindex="-1">${title}</h1><button type="button" data-go="${back}">返回</button></div>`;
-const options = (list, hint) => `<option value="">${hint}</option>` + list.map(x => `<option>${esc(x)}</option>`).join('');
-
 const views = {
-  start: () => `<div class="head"><div><h1 tabindex="-1">校園報修系統</h1><p class="mute">選擇身分開始使用</p></div></div>
-    <div class="roles"><button type="button" data-go="user"><span>使用者<small>報修、查進度、看公告</small></span></button>
-    <button type="button" data-act="login"><span>維修人員<small>接案、排程、回報進度</small></span></button></div>`,
+  start: () => { const top = [...db.reports].sort((a, b) => b.queries - a.queries)[0]; return `<main class="hall">${terrazzo()}
+    <svg class="lamp" viewBox="0 0 250 58" aria-hidden="true"><path stroke="#9db3a7" stroke-width="2" d="M55 0v26M195 0v26"/><path fill="#e9eee9" stroke="#9db3a7" stroke-width="1.500" d="M20 26h210l10 12H10z"/><rect x="24" y="38" width="202" height="9" rx="4.500" fill="#fff7cf" stroke="#d9cf9a"/></svg>
+    <div class="intro"><h1 tabindex="-1">東西壞了，<br>說一聲就好</h1><p>校園報修系統。填一張報修單、記下編號，隨時查得到修到哪裡了。</p></div>
+    ${top ? `<button type="button" class="taped" data-hot="${top.id}" aria-label="查看編號 ${top.id} 的進度"><span class="slip small">${stub(top.id)}<span class="txt"><b>${esc(top.situation)}</b><br>${badge(top.status)}</span></span></button>` : ''}
+    <div class="doors"><button type="button" class="door" data-door="user"><span class="plate">使用者<small>報修、查進度</small></span><span class="frame"><span class="glow"></span><span class="leaf">${doorUser}</span></span></button>
+    <button type="button" class="door" data-door="staff"><span class="plate">維修人員<small>接案、排程</small></span><span class="frame"><span class="glow"></span><span class="leaf">${doorStaff}</span></span></button></div></main>`; },
 
-  user: () => `${head('使用者頁面', 'start')}<div class="user"><div class="stack">
-    <section class="panel"><h2>最新公告</h2><div class="scroll">${db.announces.slice(-10).reverse().map(a =>
-      `<div class="note"><strong>【${esc(a.title)}】</strong><p>${esc(a.content)}</p></div>`).join('')}</div></section>
-    <section class="panel"><h2>熱門進度查詢</h2><div class="scroll">${[...db.reports].sort((a, b) => b.queries - a.queries).slice(0, 10).map((r, i) =>
-      `<button type="button" class="hot" data-hot="${r.id}"><span>${i + 1}. 回報編號 ${r.id}，${esc(r.location)} ${esc(r.category)}</span><span class="mute">${r.queries} 次</span></button>`).join('')}</div></section></div>
-    <nav class="actions" aria-label="使用者功能"><button type="button" data-go="report">我要報修</button><button type="button" data-go="check">進度查詢</button><button type="button" data-go="faq">Q&amp;A</button></nav></div>`,
+  user: () => `${lead('今天哪裡需要修？', '', '<button type="button" class="btn main" data-go="report">填寫報修單</button>')}
+    <div class="split"><section><div class="sec"><h2>大家最常查的進度</h2></div><div class="stack">${[...db.reports].sort((a, b) => b.queries - a.queries).slice(0, 10).map(r =>
+      `<button type="button" class="slip small" data-hot="${r.id}">${stub(r.id)}<span class="txt"><strong>${esc(r.situation)}</strong><span class="foot" style="margin-top:6px"><span class="meta">${esc(r.location)}，查詢 ${r.queries} 次</span>${badge(r.status)}</span></span></button>`).join('')}</div></section>
+    <section><div class="sec"><h2>最新公告</h2></div><div class="board" tabindex="0" role="region" aria-label="最新公告">${db.announces.slice(-10).reverse().map(a => `<article class="memo"><h3>${esc(a.title)}</h3><p>${esc(a.content)}</p></article>`).join('') || '<p style="color:#fff">目前沒有公告。</p>'}</div></section></div>`,
 
-  report: () => `${head('回報', 'user')}<form class="panel two" data-form="report" novalidate>
-    <div class="fields"><label>報修類別<select name="category">${options(db.categories, '請選擇故障類型')}</select></label>
-    <label>故障地點<select name="location">${options(db.locations, '請選擇地點')}</select></label>
-    <label>照片（選填，JPG 或 PNG）<input type="file" name="photo" accept="image/png,image/jpeg"></label>
-    <p class="mute">展示版只在本頁預覽照片，不會上傳或保存。</p><img class="preview" id="preview" alt="照片預覽" hidden></div>
-    <div class="fields"><label>地點描述<input name="place" maxlength="100" placeholder="例如：3 樓 305 教室"></label>
-    <label>問題描述<textarea name="situation" maxlength="500"></textarea></label>
-    <p class="err" role="alert"></p><button>送出</button></div></form>`,
+  report: () => `${lead('填寫報修單', '寫得越具體，維修人員越快找到位置、帶對工具。')}
+    <form class="split" data-form="report" novalidate><div class="form">
+    <fieldset><legend>報修類別</legend><div class="kinds">${radios('category', db.categories, true)}</div></fieldset>
+    <fieldset><legend>故障地點</legend><div class="wrap">${radios('location', db.locations)}</div></fieldset>
+    <label>地點描述<input name="place" maxlength="100" placeholder="例如：3 樓 305 教室"></label>
+    <label>問題描述<textarea name="situation" maxlength="500"></textarea></label></div>
+    <div class="form sticky"><div><label>照片（選填）<input type="file" name="photo" accept="image/png,image/jpeg"></label><img class="preview" id="preview" alt="照片預覽" hidden><p class="mute" style="font-size:14px;margin-top:8px">支援 JPG、PNG。展示版只在本頁預覽，不會上傳。</p></div>
+    <div><p class="lab" style="margin-bottom:9px">你的報修單</p><div id="draft"></div></div>
+    <p class="err" role="alert"></p><button class="btn main">送出報修單</button></div></form>`,
 
-  check: () => `${head('查詢維修進度', 'user')}<form class="search" data-form="check"><label>輸入回報編號<input name="id" inputmode="numeric" value="${esc(checkId)}"></label><button>查詢</button></form>
-    <section class="panel" id="result" aria-live="polite"><p class="mute">輸入編號後按查詢。可以先試試 1 到 5。</p></section>`,
+  check: () => `${lead('查詢維修進度')}<div class="split"><div><form class="find" data-form="check"><label>回報編號<input name="id" inputmode="numeric" value="${esc(found ?? '')}" placeholder="例如：3"></label><button class="btn main">查詢</button></form>
+    <div id="result" aria-live="polite" style="margin-top:32px">${result()}</div></div></div>`,
 
-  faq: () => `${head('Q&amp;A', 'user')}<section>${db.qa.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('') || '<p class="mute">目前沒有問題。</p>'}</section>`,
+  faq: () => `${lead('Q&amp;A', '報修前先看看，也許馬上就有答案。')}<div class="faq">${db.qa.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('') || empty('目前沒有問題', '維修人員新增後會顯示在這裡。')}</div>`,
 
-  staff: () => `<div class="staffbar"><h1 tabindex="-1">維修頁面</h1></div><div class="menu">
-    <button type="button" data-go="schedule"><span>待維修<small>月曆與進度回報</small></span></button>
-    <button type="button" data-go="accept"><span>接案系統<small>${pending().length} 件待接</small></span></button>
-    <button type="button" data-go="qa"><span>設定 Q&amp;A<small>新增、修改、刪除</small></span></button>
-    <button type="button" data-go="announce"><span>發布公告<small>顯示在使用者頁面</small></span></button></div>
-    <div class="end"><button type="button" data-act="logout">登出</button></div>`,
+  staff: () => { const jobs = onDay(day(new Date())), wait = pending(), left = jobs.filter(r => r.status !== STATUS[2]).length;
+    return `${lead(left ? `今天還有 ${left} 件要修` : '今天的工作都完成了', wait.length ? `另外有 ${wait.length} 件報修等人接案。` : '目前沒有等待接案的報修。')}
+    <div class="split"><section><div class="sec"><h2>今天的案件</h2><button type="button" class="link" data-go="schedule">看月曆</button></div><div class="stack">${jobs.map(r => slip(r, seg(r))).join('') || empty('今天還沒有案件', '從接案頁接下案件後，會排進當天。')}</div></section>
+    <section><div class="sec"><h2>等待接案</h2><button type="button" class="link" data-go="accept">看全部</button></div><div class="stack">${wait.slice(0, 3).map(r => `<article class="slip small">${stub(r.id)}<div class="txt"><strong>${esc(r.situation)}</strong><p class="meta">${esc(r.location)} ${esc(r.place)}</p></div></article>`).join('') || empty('都有人接了', '有新的報修時會出現在這裡。')}</div></section></div>`; },
+
+  accept: () => `${lead('等待接案', '接下的案件會排進今天的月曆。')}<div class="stack" style="max-width:760px">${pending().map(r => slip(r, `<div class="foot"><span></span><button type="button" class="btn main" data-accept="${r.id}">接下這件</button></div>`)).join('') || empty('目前沒有等待接案的報修', '有新的報修時會出現在這裡。')}</div>`,
 
   schedule: () => {
-    const y = month.getFullYear(), m = month.getMonth(), total = new Date(y, m + 1, 0).getDate();
+    const y = month.getFullYear(), m = month.getMonth(), total = new Date(y, m + 1, 0).getDate(), today = day(new Date());
     let cells = '日一二三四五六'.split('').map(d => `<b>${d}</b>`).join('') + '<span></span>'.repeat(new Date(y, m, 1).getDay());
     for (let d = 1; d <= total; d++) {
-      const key = `${y}-${pad(m + 1)}-${pad(d)}`, n = db.accepted.filter(a => a.date === key).length;
-      cells += `<button type="button" data-day="${key}" class="${n ? 'has' : ''}">${d}<small>${n ? n + ' 件' : '&nbsp;'}</small></button>`;
+      const key = `${y}-${pad(m + 1)}-${pad(d)}`, n = onDay(key).length;
+      cells += `<button type="button" id="d-${key}" data-day="${key}" class="${key === today ? 'today' : ''}" aria-pressed="${key === picked}" aria-label="${m + 1} 月 ${d} 日，${n} 件案件"><i>${d}</i>${n ? `<em>${n} 件</em>` : ''}</button>`;
     }
-    return `${head('待維修', 'staff')}<div class="panel"><div class="head" style="margin-bottom:14px"><button type="button" data-month="-1" aria-label="上個月">&lt;</button><h2>${y} 年 ${m + 1} 月</h2><button type="button" data-month="1" aria-label="下個月">&gt;</button></div><div class="cal">${cells}</div></div>`;
+    const rest = (7 - (new Date(y, m, 1).getDay() + total) % 7) % 7, jobs = onDay(picked);
+    return `${lead('維修月曆')}<div class="split"><section><div class="calhead"><button type="button" class="btn" id="m-prev" data-month="-1" aria-label="上個月">&lsaquo;</button><h2>${y} 年 ${m + 1} 月</h2><button type="button" class="btn" id="m-next" data-month="1" aria-label="下個月">&rsaquo;</button></div><div class="cal">${cells}${'<span></span>'.repeat(rest)}</div></section>
+    <section aria-live="polite"><div class="sec" style="min-height:46px;align-items:center;margin-bottom:16px"><h2>${nice(picked)}</h2></div><div class="stack">${jobs.map(r => slip(r, seg(r))).join('') || empty('這天沒有案件', '點月曆上標了件數的日期查看。')}</div></section></div>`;
   },
 
-  accept: () => `${head('接案系統', 'staff')}${pending().map(r => `<article class="panel case"><dl><dt>案件編號</dt><dd>${r.id}</dd><dt>地點類別</dt><dd>${esc(r.location)}</dd><dt>報修類型</dt><dd>${esc(r.category)}</dd><dt>地點描述</dt><dd>${esc(r.place)}</dd><dt>狀況描述</dt><dd>${esc(r.situation)}</dd></dl><button type="button" data-accept="${r.id}">接受</button></article>`).join('') || '<p class="panel">目前沒有待接的案件。</p>'}`,
+  qa: () => `${lead('管理 Q&amp;A', '', '<button type="button" class="btn main" data-qa="-1">新增問題</button>')}<div class="faq">${db.qa.map((x, i) => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p><div class="tools"><button type="button" class="link" data-qa="${i}">修改</button><button type="button" class="link" style="color:var(--red)" data-del="${i}">刪除</button></div></details>`).join('') || empty('還沒有問題', '新增第一個常見問題吧。')}</div>`,
 
-  qa: () => `${head('設定 Q&amp;A', 'staff')}<div><button type="button" data-qa="-1">新增問題</button></div><section>${db.qa.map((x, i) => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p><div class="end"><button type="button" data-qa="${i}">修改</button><button type="button" data-del="${i}">刪除</button></div></details>`).join('') || '<p class="mute">目前沒有問題。</p>'}</section>`,
-
-  announce: () => `${head('發布公告', 'staff')}<form class="panel fields" data-form="announce" novalidate><label>標題<input name="title" maxlength="60"></label><label>內文<textarea name="content" maxlength="500"></textarea></label><p class="err" role="alert"></p><div class="end"><button>發布</button></div></form>`
+  announce: () => `${lead('發布公告', '發布後會貼在使用者首頁的公佈欄。')}<div class="split"><form class="form" data-form="announce" novalidate><label>標題<input name="title" maxlength="60"></label><label>內文<textarea name="content" maxlength="500"></textarea></label><p class="err" role="alert"></p><div><button class="btn main">發布公告</button></div></form>
+    <section><div class="sec"><h2>已發布</h2></div><div class="board" tabindex="0" role="region" aria-label="已發布的公告">${db.announces.slice().reverse().map(a => `<article class="memo"><h3>${esc(a.title)}</h3><p>${esc(a.content)}</p></article>`).join('')}</div></section></div>`
 };
-const STAFF_ONLY = ['staff', 'schedule', 'accept', 'qa', 'announce'];
-function pending() { return db.reports.filter(r => !db.accepted.some(a => a.report === r.id)).sort((a, b) => b.id - a.id); }
+
+function result() {
+  if (found === null) return empty('用編號就能查', '編號在送出報修單時會顯示。可以先試試 1 到 5。');
+  const r = /^\d+$/.test(found) && report(found);
+  if (!r) return found ? empty(`找不到編號 ${esc(found)}`, '請確認編號是否輸入正確。') : empty('還沒輸入編號', '輸入回報編號後再查詢。');
+  return slip(r, track(r.status));
+}
 
 function render(focus) {
   let name = location.hash.slice(1) || 'start';
-  if (!views[name]) name = 'start';
-  if (STAFF_ONLY.includes(name) && !staff) name = 'start';
-  $('#app').innerHTML = `<div class="view">${views[name]()}</div>`;
+  if (!views[name] || (isStaff(name) && !staff)) name = 'start';
+  if (name === 'start') $('#app').innerHTML = views.start();
+  else {
+    const side = isStaff(name) ? 'staff' : 'user';
+    $('#app').innerHTML = `<header class="bar"><div><button type="button" class="brand" data-act="logout" aria-label="Oops2Fixed，回到入口">Oops2Fixed</button><nav aria-label="主選單">${NAV[side].map(([k, t]) => `<button type="button" data-go="${k}"${k === name ? ' aria-current="page"' : ''}>${t}</button>`).join('')}</nav><button type="button" class="out" data-act="logout">${side === 'staff' ? '登出' : '離開'}</button></div></header><main class="page">${views[name]()}</main>`;
+  }
+  if (name === 'report') draft();
   if (focus) { $('#app h1')?.focus({ preventScroll: true }); scrollTo(0, 0); }
 }
+// 重畫後把焦點放回剛才操作的按鈕，鍵盤使用者才不會迷路
+function redraw() { const id = document.activeElement?.id; render(); if (id) document.getElementById(id)?.focus({ preventScroll: true }); }
 function go(name) { if (location.hash === '#' + name) render(true); else location.hash = name; }
 addEventListener('hashchange', () => render(true));
 
-// ---- 對話框 ----
-const dlg = $('#dlg');
-function open(html) { dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
-const info = (title, text) => open(`<form method="dialog"><h2>${title}</h2><p>${text}</p><div class="end"><button>知道了</button></div></form>`);
-
-// ---- 動作 ----
-function check(id) {
-  const box = $('#result'), r = /^\d+$/.test(id) && report(id);
-  checkId = id;
-  if (!r) { box.innerHTML = `<p>${id ? `找不到編號 ${esc(id)} 的回報，請確認編號是否正確。` : '請輸入回報編號。'}</p>`; return; }
-  r.queries++; save();
-  box.innerHTML = `<dl><dt>回報編號</dt><dd>${r.id}</dd><dt>狀況描述</dt><dd>${esc(r.situation)}</dd><dt>地點描述</dt><dd>${esc(r.location)}，${esc(r.place)}</dd><dt>回報時間</dt><dd>${esc(r.created)}</dd><dt>維修進度</dt><dd>${badge(r.status)}</dd></dl>`;
+function draft() {
+  const f = $('[data-form=report]'), v = Object.fromEntries(new FormData(f));
+  $('#draft').innerHTML = `<div class="slip"><span class="stub">編號<b>?</b></span><div class="txt"><h3>${esc(v.situation?.trim()) || '還沒寫問題描述'}</h3><p class="meta">${esc(v.location) || '地點未選'} ${esc(v.place)}<br>${esc(v.category) || '類別未選'}</p></div></div>`;
 }
-function showDay(date) {
-  const list = db.accepted.filter(a => a.date === date).map(a => report(a.report));
-  if (!list.length) return info('查無資料', '這天沒有案件資料。');
-  open(`<h2>${date} 的案件</h2>${list.map(r => `<form data-form="status" data-id="${r.id}" style="margin-top:16px"><dl><dt>編號</dt><dd>${r.id}</dd><dt>類別</dt><dd>${esc(r.category)}</dd><dt>地點</dt><dd>${esc(r.location)}，${esc(r.place)}</dd><dt>狀況</dt><dd>${esc(r.situation)}</dd></dl>
-    <fieldset><legend><strong>維修狀態</strong></legend>${STATUS.map(s => `<label><input type="radio" name="status" value="${s}"${s === r.status ? ' checked' : ''}>${s}</label>`).join('')}</fieldset><div class="end"><button>更新進度</button></div></form>`).join('')}<div class="end" style="margin-top:12px"><button type="button" data-act="close">關閉</button></div>`);
+
+// ---- 對話框與提示 ----
+const dlg = $('#dlg');
+function open(html, cls = '') { dlg.className = cls; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+let timer;
+function toast(text) { clearTimeout(timer); $('#toast').textContent = text; timer = setTimeout(() => { $('#toast').textContent = ''; }, 3500); }
+
+function lookup(id) {
+  found = id; const r = /^\d+$/.test(id) && report(id);
+  if (r) { r.queries++; save(); }
+}
+function login() {
+  open(`<form data-form="login" novalidate><h2>維修人員登入</h2><label>使用者名稱<input name="u" value="demo" autocomplete="off"></label><label>密碼<input name="p" type="password" value="demo1234" autocomplete="off"></label><p class="mute">示範帳號已填好，直接登入即可。</p><p class="err" role="alert"></p><div class="end"><button type="button" class="btn" data-act="close">取消</button><button class="btn main">登入</button></div></form>`);
 }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.go) { if (d.go === 'check') checkId = ''; go(d.go); }
-  else if (d.hot) { checkId = d.hot; go('check'); setTimeout(() => check(d.hot), 60); }
-  else if (d.month) { month = new Date(month.getFullYear(), month.getMonth() + Number(d.month), 1); render(); }
-  else if (d.day) showDay(d.day);
-  else if (d.accept) { db.accepted.push({ report: Number(d.accept), date: day(new Date()) }); save(); render(); info('成功接案', '案件已排入今天的月曆。'); }
+  if (d.door) {
+    b.classList.add('open');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => { if (d.door === 'user') go('user'); else if (staff) go('staff'); else { login(); b.classList.remove('open'); } }, calm ? 0 : 360);
+  }
+  else if (d.go) { if (d.go === 'check') found = null; go(d.go); }
+  else if (d.hot) { lookup(d.hot); go('check'); }
+  else if (d.month) { month = new Date(month.getFullYear(), month.getMonth() + Number(d.month), 1); redraw(); }
+  else if (d.day) { picked = d.day; redraw(); }
+  else if (d.status) { report(d.id).status = d.status; save(); redraw(); toast(`編號 ${d.id} 已更新為「${d.status}」`); }
+  else if (d.accept) { db.accepted.push({ report: Number(d.accept), date: day(new Date()) }); save(); render(true); toast(`已接下編號 ${d.accept}，排進今天`); }
   else if (d.qa) {
     const x = db.qa[d.qa] || { q: '', a: '' };
-    open(`<form data-form="qa" data-i="${d.qa}" novalidate><h2>${d.qa < 0 ? '新增' : '修改'} Q&amp;A</h2><label>問題<input name="q" value="${esc(x.q)}"></label><label>答案<textarea name="a">${esc(x.a)}</textarea></label><p class="err" role="alert"></p><div class="end"><button type="button" data-act="close">取消</button><button>儲存</button></div></form>`);
+    open(`<form data-form="qa" data-i="${d.qa}" novalidate><h2>${d.qa < 0 ? '新增問題' : '修改問題'}</h2><label>問題<input name="q" value="${esc(x.q)}"></label><label>答案<textarea name="a">${esc(x.a)}</textarea></label><p class="err" role="alert"></p><div class="end"><button type="button" class="btn" data-act="close">取消</button><button class="btn main">儲存</button></div></form>`);
   }
-  else if (d.del) open(`<h2>刪除這個問題？</h2><p>${esc(db.qa[d.del].q)}</p><div class="end" style="margin-top:16px"><button type="button" data-act="close">取消</button><button type="button" data-delok="${d.del}">刪除</button></div>`);
-  else if (d.delok) { db.qa.splice(d.delok, 1); save(); dlg.close(); render(); }
+  else if (d.del) open(`<div class="dl"><h2>刪除這個問題？</h2><p>${esc(db.qa[d.del].q)}</p><div class="end"><button type="button" class="btn" data-act="close">取消</button><button type="button" class="btn warn" data-delok="${d.del}">刪除</button></div></div>`);
+  else if (d.delok) { db.qa.splice(d.delok, 1); save(); dlg.close(); render(true); toast('已刪除問題'); }
+  else if (d.track) { dlg.close(); lookup(d.track); go('check'); }
   else if (d.act === 'close') dlg.close();
-  else if (d.act === 'login') open(`<form data-form="login" novalidate><h2>維修人員登入</h2><label>使用者名稱<input name="u" value="demo" autocomplete="off"></label><label>密碼<input name="p" type="password" value="demo1234" autocomplete="off"></label><p class="mute">已填好示範帳號，直接登入即可。</p><p class="err" role="alert"></p><div class="end"><button type="button" data-act="close">取消</button><button>登入</button></div></form>`);
   else if (d.act === 'logout') { staff = false; go('start'); }
-  else if (d.act === 'reset') { try { localStorage.removeItem(KEY); } catch (err) { /* 無需處理 */ } db = seed(); staff = false; month = new Date(); go('start'); }
+  else if (d.act === 'reset') { try { localStorage.removeItem(KEY); } catch (err) { /* 無需處理 */ } db = seed(); staff = false; found = null; month = new Date(); picked = day(new Date()); go('start'); toast('已恢復成預設資料'); }
 });
 
+document.addEventListener('input', e => { if (e.target.closest('[data-form=report]') && e.target.name !== 'photo') { draft(); $('[data-form=report] .err').textContent = ''; } });
 document.addEventListener('change', e => {
   if (e.target.name !== 'photo') return;
   const f = e.target.files[0], img = $('#preview');
@@ -261,24 +459,23 @@ document.addEventListener('submit', e => {
   const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x]));
   const fail = msg => { f.querySelector('.err').textContent = msg; };
   if (kind === 'report') {
-    if (!v.category || !v.location) return fail('請選擇報修類別與故障地點。');
-    if (!v.place || !v.situation) return fail('請填寫地點描述與問題描述。');
+    const miss = [['category', '報修類別'], ['location', '故障地點'], ['place', '地點描述'], ['situation', '問題描述']].filter(([k]) => !v[k]);
+    if (miss.length) { fail(`還沒填：${miss.map(x => x[1]).join('、')}`); f.elements[miss[0][0]][0]?.focus?.(); return; }
     const id = Math.max(0, ...db.reports.map(r => r.id)) + 1;
     db.reports.push({ id, category: v.category, location: v.location, place: v.place, situation: v.situation, status: STATUS[0], queries: 0, created: time(new Date()) });
-    save(); go('user'); info('送出成功', `你的回報編號是 <strong>${id}</strong>，可用來查詢維修進度。`);
-  } else if (kind === 'check') check(v.id);
+    save(); go('user');
+    open(`<div class="torn"><h2>報修單已送出</h2><p>你的編號</p><p class="no">${id}</p></div><div class="tail"><p>記下這個編號，就能查詢維修進度。</p><div class="end"><button type="button" class="btn" data-act="close">回首頁</button><button type="button" class="btn main" data-track="${id}">查看進度</button></div></div>`, 'ticket');
+  } else if (kind === 'check') { lookup(v.id); $('#result').innerHTML = result(); }
   else if (kind === 'login') {
-    if (v.u !== 'demo' || v.p !== 'demo1234') return fail('登入失敗，請使用 demo / demo1234。');
+    if (v.u !== 'demo' || v.p !== 'demo1234') return fail('帳號或密碼不對，請使用 demo 與 demo1234。');
     staff = true; dlg.close(); go('staff');
-  } else if (kind === 'status') {
-    report(f.dataset.id).status = v.status; save(); info('進度已更新', `案件 ${f.dataset.id}：${badge(v.status)}`);
   } else if (kind === 'qa') {
-    if (!v.q || !v.a) return fail('請填寫問題與答案。');
+    if (!v.q || !v.a) return fail('問題和答案都要填。');
     if (f.dataset.i < 0) db.qa.push({ q: v.q, a: v.a }); else db.qa[f.dataset.i] = { q: v.q, a: v.a };
-    save(); dlg.close(); render();
+    save(); dlg.close(); render(true); toast('已儲存問題');
   } else if (kind === 'announce') {
-    if (!v.title || !v.content) return fail('請填寫標題與內文。');
-    db.announces.push({ title: v.title, content: v.content }); save(); go('staff'); info('發布成功', '公告已顯示在使用者頁面。');
+    if (!v.title || !v.content) return fail('標題和內文都要填。');
+    db.announces.push({ title: v.title, content: v.content }); save(); render(true); toast('已發布公告');
   }
 });
 render();
