@@ -1,5 +1,6 @@
 package Main.UserPage;
 
+import Main.Database;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -8,7 +9,6 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.File;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -33,11 +33,6 @@ import java.nio.file.StandardCopyOption;
 import Main.Style;
 
 public class ReportPage extends JPanel implements Style{
-	String server = "jdbc:mysql://140.119.19.73:3315/";
-	String database = "TG09";
-	String username = "TG09";
-	String password = "hGykqi";
-	String url = server + database + "?useSSL=false&serverTimezone=UTC";
 	private static final long serialVersionUID = 1L;
 
 	private JPanel mainPanel, leftPanel, rightPanel;
@@ -189,7 +184,7 @@ public class ReportPage extends JPanel implements Style{
 	}
 
 	private void loadComboBox(JComboBox<ComboItem> comboBox, String table) {
-		try (Connection conn = DriverManager.getConnection(url, username, password);
+		try (Connection conn = Database.getConnection();
 				Statement stmt = conn.createStatement();
 				ResultSet rs = stmt.executeQuery("SELECT id, name FROM " + table)) {
 			while (rs.next()) {
@@ -205,10 +200,15 @@ public class ReportPage extends JPanel implements Style{
 	private void insertReport() {
 		ComboItem selectedCategory = (ComboItem) categoryCombo.getSelectedItem();
 		ComboItem selectedLocation = (ComboItem) locationCombo.getSelectedItem();
-		//之後沒用到可刪
 		String situation_description_upload = situation_description.getText();
 		String place_description_upload = place_description.getText();
 		String imagePath = null;
+
+		if (selectedCategory.getId() < 0 || selectedLocation.getId() < 0
+				|| situation_description_upload.isBlank() || place_description_upload.isBlank()) {
+			JOptionPane.showMessageDialog(this, "請選擇報修類別與故障地點，並填寫地點描述與問題描述。");
+			return;
+		}
 
 		if (selectedFile != null) {
 	        try {
@@ -236,29 +236,36 @@ public class ReportPage extends JPanel implements Style{
 
 		String sql = "INSERT INTO reports (description_place, description_situation, category_id, location_id, image_path) VALUES(?, ?, ?, ?, ?)";
 
-		try (Connection conn = DriverManager.getConnection(url, username, password);
-			PreparedStatement ps = conn.prepareStatement(sql)) {
+		try (Connection conn = Database.getConnection();
+			PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-			ps.setString(1, place_description.getText());
-			ps.setString(2, situation_description.getText());
+			ps.setString(1, place_description_upload);
+			ps.setString(2, situation_description_upload);
 			ps.setInt(3, selectedCategory.getId());
 			ps.setInt(4, selectedLocation.getId());
 			ps.setString(5, imagePath);
 
 			ps.executeUpdate();
-			JOptionPane.showMessageDialog(this, "送出成功");
+			String message = "送出成功";
+			try (ResultSet keys = ps.getGeneratedKeys()) {
+				if (keys.next()) {
+					message += "！您的回報編號是 " + keys.getInt(1) + "，可用來查詢維修進度。";
+				}
+			}
+			JOptionPane.showMessageDialog(this, message);
 			
 			place_description.setText("");
 			situation_description.setText("");
 			selectedFile = null;
 			selectedFileLabel.setText("未選擇檔案");
-			
-			
-			UserPage.getCardLayout().show(UserPage.getMainPanel(), "UserPage");
-			
+			categoryCombo.setSelectedIndex(0);
+			locationCombo.setSelectedIndex(0);
+
+			UserPage.updateTopQueriedReports();
+			UserPage.getCardLayout().show(UserPage.getMainPanel(), "使用者頁面");
 		} catch (SQLException e) {
 			e.printStackTrace();
-			JOptionPane.showMessageDialog(this, "送出失敗" + e.getMessage());
+			JOptionPane.showMessageDialog(this, "送出失敗：" + e.getMessage());
 		}
 
 	}

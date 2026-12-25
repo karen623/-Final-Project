@@ -39,7 +39,7 @@
 | 功能 | 說明 |
 | --- | --- |
 | 接案系統 | 列出尚未有人承接的案件，接受後記錄承接人員與時間 |
-| 待維修月曆 | 依接案日期查看案件，並回報「尚未維修／維修中／維修完成」 |
+| 待維修月曆 | 依接案日期查看案件（同一天可有多筆），並回報「尚未維修／維修中／維修完成」 |
 | 設定 Q&A | 新增、修改、刪除常見問題 |
 | 發布公告 | 發布後顯示在使用者頁面 |
 
@@ -68,9 +68,9 @@ flowchart LR
 
 | 項目 | 技術 |
 | --- | --- |
-| 語言 | Java（使用 Text Blocks，需要 Java 15 以上） |
+| 語言 | Java（使用 Text Blocks 與 Record，需要 Java 16 以上） |
 | 介面 | Swing 為主，以 `JFXPanel` 嵌入 JavaFX 的使用者首頁與 Q&A |
-| 資料庫 | MySQL，透過 JDBC 連線 |
+| 資料庫 | MySQL，透過 JDBC 連線，寫入與條件查詢皆使用 `PreparedStatement` |
 | 開發環境 | Eclipse |
 
 實作重點：
@@ -138,12 +138,14 @@ erDiagram
 .
 ├── src/Main/
 │   ├── Main.java                 # 程式進入點
+│   ├── Database.java             # 資料庫連線（讀取 db.properties）
 │   ├── Style.java                # 共用配色與字型
 │   ├── JavaFxFontTransfer.java   # AWT 與 JavaFX 樣式轉換
 │   ├── StartPage/                # 身分選擇與登入視窗
 │   ├── UserPage/                 # 報修、進度查詢、Q&A
 │   └── MaintenancePage/          # 接案、月曆、Q&A 管理、公告
 ├── database/schema.sql           # 建表語法與範例資料
+├── db.properties.example         # 連線設定範本
 └── docs/                         # 網頁展示版與截圖
 ```
 
@@ -172,13 +174,15 @@ mysql -u root -p < database/schema.sql
 
 這會建立 `repair_system` 資料庫，以及維修人員測試帳號 `demo`／`demo1234`。
 
-### 4. 修改連線設定
+### 4. 設定資料庫連線
 
-連線網址、帳號與密碼目前分別寫在下列檔案，請改成你自己的資料庫：
+複製範本，再填入自己的資料庫位址、帳號與密碼：
 
-- `StartPage/LoginDialog.java`
-- `UserPage/`：`UserPage.java`、`ReportPage.java`、`CheckPage.java`、`QAPageForUser.java`
-- `MaintenancePage/`：`MaintenanceAcceptPage.java`、`SchedulePage.java`、`QAPageForMaintenance.java`、`AnnouncePage.java`
+```bash
+cp db.properties.example db.properties
+```
+
+`db.properties` 已列入 `.gitignore`，請勿提交。程式會從執行時的工作目錄讀取它，請在專案根目錄啟動。
 
 ### 5. 編譯與執行
 
@@ -206,20 +210,16 @@ java --module-path "$FX" --add-modules javafx.controls,javafx.swing \
 
 `docs/index.html` 是單一檔案，沒有後端也不需要建置，直接用瀏覽器就能開啟。與桌面程式的差異：
 
-- 送出報修後會顯示回報編號
-- 月曆標示每天的案件數，並列出當天所有案件
-- 表單會檢查必填欄位，刪除 Q&A 前會再次確認
+- 月曆直接標示每天的案件數
+- 刪除 Q&A 前會再次確認
 - 照片只在本頁預覽，不會上傳
 
 GitHub Pages 設定：**Settings → Pages → Deploy from a branch**，選擇 `main` 與 `/docs`。
 
 ## 已知限制與後續改進
 
-- 將分散的資料庫連線設定集中到不進版控的設定檔。
-- Q&A 與公告的寫入改用 `PreparedStatement`，密碼改以雜湊儲存。
-- 送出報修後顯示回報編號，並自動返回使用者首頁。
-- 月曆目前每天只顯示一筆案件，應支援同日多筆。
-- 在「新增 Q&A」視窗按取消時，不應寫入資料。
+- 登入密碼目前以明碼存在資料庫，應改以雜湊儲存。
+- 程式直接連線資料庫，正式使用時應改由後端 API 存取。
 - 地圖頁（`MapPage`）尚未實作。
 
 ## 貢獻者

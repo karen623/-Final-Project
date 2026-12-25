@@ -1,14 +1,14 @@
 package Main.MaintenancePage;
 
+import Main.Database;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.PreparedStatement;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -99,28 +99,28 @@ public class AnnouncePage extends JPanel{
 	}
 
 	private void submit(String title, String content) {
-		String url = "jdbc:mysql://140.119.19.73:3315/TG09?useSSL=false";
-		String username = "TG09"; // database username
-		String password = "hGykqi"; // database password
 
-		try (Connection conn = DriverManager.getConnection(url, username, password)) {
+		try (Connection conn = Database.getConnection()) {
 			System.out.println("DB Connected");
 
-			Statement stat = conn.createStatement();
-			String query = String.format("INSERT INTO `Announce` (Title,Content) VALUES ('%s','%s')", title, content);
+			String query = "INSERT INTO `Announce` (Title, Content) VALUES (?, ?)";
 
-			stat.execute(query);
-
-			stat.close();
+			try (PreparedStatement stat = conn.prepareStatement(query)) {
+				stat.setString(1, title);
+				stat.setString(2, content);
+				stat.executeUpdate();
+			}
 
 			System.out.println("Data submited successfully.");
 			
 			// 呼叫這段代碼即可
-			JOptionPane.showMessageDialog(null, "您的問題已成功發布！", "發布成功", JOptionPane.INFORMATION_MESSAGE);
+			JOptionPane.showMessageDialog(null, "公告已成功發布！", "發布成功", JOptionPane.INFORMATION_MESSAGE);
+			titleField.setText("");
+			contentArea.setText("");
 			MaintenancePage.getCardLayout().show(MaintenancePage.getMainPanel(), "MaintenancePage");
-			
 		} catch (SQLException e) {
 			e.printStackTrace();
+			JOptionPane.showMessageDialog(this, "發布失敗：" + e.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
 
 		}
 	}

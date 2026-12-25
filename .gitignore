@@ -23,3 +23,7 @@
 hs_err_pid*
 replay_pid*
 /bin/
+
+# 資料庫連線資訊與使用者上傳的照片
+db.properties
+/uploads/

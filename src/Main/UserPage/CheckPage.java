@@ -1,5 +1,6 @@
 package Main.UserPage;
 
+import Main.Database;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -19,10 +20,6 @@ public class CheckPage extends JPanel {
     private JTextField idInput;  // 用戶輸入報修 ID 的欄位
     private JTextArea resultArea;  // 顯示查詢結果的區域
 
-    // 資料庫連線參數
-    private static final String DB_URL = "jdbc:mysql://140.119.19.73:3315/TG09";
-    private static final String DB_USER = "TG09";
-    private static final String DB_PASSWORD = "hGykqi";
 
     public CheckPage() {
         setLayout(new BorderLayout());
@@ -119,7 +116,7 @@ public class CheckPage extends JPanel {
     private String getReportStatusFromDB(String reportId) {
         String result = "";
 
-        try (Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD)) {
+        try (Connection conn = Database.getConnection()) {
             // 建立 SQL 查詢
         	String query = "SELECT id, description_situation, description_place, created_at, status FROM reports WHERE id = ?";
             PreparedStatement stmt = conn.prepareStatement(query);

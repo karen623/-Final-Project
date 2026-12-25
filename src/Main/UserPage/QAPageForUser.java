@@ -1,5 +1,6 @@
 package Main.UserPage;
 
+import Main.Database;
 import java.sql.*;
 
 import java.awt.BorderLayout;
@@ -35,11 +36,6 @@ public class QAPageForUser extends JPanel {
 	private Accordion accordion;
 	private ArrayList<String> questions;
 	private ArrayList<String> answers;
-	private String server = "jdbc:mysql://140.119.19.73:3315/";
-	private String database = "TG09"; // change to your own database
-	private String url = server + database + "?useSSL=false";
-	private String username = "TG09"; // change to your own username
-	private String password = "hGykqi"; // change to your own password
 
 	public QAPageForUser() {
 
@@ -153,7 +149,7 @@ public class QAPageForUser extends JPanel {
 		
 		String sql = "SELECT Question, Answer FROM `Q&A`"; // 請把 your_table_name 換成你的資料表名稱
 
-		try (Connection conn = DriverManager.getConnection(url, username, password)) {
+		try (Connection conn = Database.getConnection()) {
 			System.out.println("DB Connected.");
 
 			Statement stat = conn.createStatement();

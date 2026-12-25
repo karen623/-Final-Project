@@ -1,5 +1,6 @@
 package Main.MaintenancePage;
 
+import Main.Database;
 import java.sql.*;
 
 import java.awt.BorderLayout;
@@ -37,11 +38,6 @@ public class QAPageForMaintenance extends JPanel implements Style{
 	private Accordion accordion;
 	private ArrayList<String> questions;
 	private ArrayList<String> answers;
-	private String server = "jdbc:mysql://140.119.19.73:3315/";
-	private String database = "TG09"; // change to your own database
-	private String url = server + database + "?useSSL=false";
-	private String username = "TG09"; // change to your own username
-	private String password = "hGykqi"; // change to your own password
 
 	public QAPageForMaintenance() {
 
@@ -138,13 +134,15 @@ public class QAPageForMaintenance extends JPanel implements Style{
 
 			dialog.getDialogPane().setContent(dialogContent);
 
-			dialog.showAndWait();
+			dialog.setResultConverter(button -> button == okButtonType
+					? new Pair<>(questionField.getText(), answerField.getText())
+					: null);
 
-			TitledPane newPane = createQuestionPane(questionField.getText(), answerField.getText());
-			accordion.getPanes().add(newPane);
-
-			// 上傳至資料庫
-			update(questionField.getText(), answerField.getText());
+			// 按取消或關閉視窗時沒有結果，不寫入資料
+			dialog.showAndWait().ifPresent(result -> {
+				accordion.getPanes().add(createQuestionPane(result.getKey(), result.getValue()));
+				update(result.getKey(), result.getValue());
+			});
 		});
 
 		// 返回按鈕的反應
@@ -204,10 +202,10 @@ public class QAPageForMaintenance extends JPanel implements Style{
 			dialog.showAndWait().ifPresent(result -> {
 				questionLabel.setText(result.getKey());
 				answerLabel.setText(result.getValue());
-			});
 
-			// 上傳至資料庫
-			edit(questionField.getText(), answerField.getText(), originalQuestion);
+				// 上傳至資料庫
+				edit(result.getKey(), result.getValue(), originalQuestion);
+			});
 		});
 
 		// 刪除按鈕
@@ -247,15 +245,16 @@ public class QAPageForMaintenance extends JPanel implements Style{
 	//上傳資料
 	private void update(String question, String ans) {
 
-		try (Connection conn = DriverManager.getConnection(url, username, password)) {
+		try (Connection conn = Database.getConnection()) {
 			System.out.println("DB Connected");
 
-			Statement stat = conn.createStatement();
-			String query = String.format("INSERT INTO `Q&A` (Question,Answer) VALUES ('%s','%s')", question, ans);
+			String query = "INSERT INTO `Q&A` (Question, Answer) VALUES (?, ?)";
 
-			stat.execute(query);
-
-			stat.close();
+			try (PreparedStatement stat = conn.prepareStatement(query)) {
+				stat.setString(1, question);
+				stat.setString(2, ans);
+				stat.executeUpdate();
+			}
 
 			System.out.println("Data updated.");
 		} catch (SQLException e) {
@@ -267,15 +266,17 @@ public class QAPageForMaintenance extends JPanel implements Style{
 	//修改資料
 	private void edit(String question, String ans, String originalQuestion) {
 
-		try (Connection conn = DriverManager.getConnection(url, username, password)) {
+		try (Connection conn = Database.getConnection()) {
 			System.out.println("DB Connected");
 
-			Statement stat = conn.createStatement();
-			String query = String.format("UPDATE `Q&A` SET Question = '%s', Answer = '%s' WHERE Question = '%s'", question, ans, originalQuestion);
+			String query = "UPDATE `Q&A` SET Question = ?, Answer = ? WHERE Question = ?";
 
-			stat.execute(query);
-
-			stat.close();
+			try (PreparedStatement stat = conn.prepareStatement(query)) {
+				stat.setString(1, question);
+				stat.setString(2, ans);
+				stat.setString(3, originalQuestion);
+				stat.executeUpdate();
+			}
 
 			System.out.println("Data edited.");
 		} catch (SQLException e) {
@@ -290,7 +291,7 @@ public class QAPageForMaintenance extends JPanel implements Style{
 		
 		String sql = "SELECT Question, Answer FROM `Q&A`"; // 請把 your_table_name 換成你的資料表名稱
 
-		try (Connection conn = DriverManager.getConnection(url, username, password)) {
+		try (Connection conn = Database.getConnection()) {
 			System.out.println("DB Connected.");
 
 			Statement stat = conn.createStatement();
@@ -318,16 +319,15 @@ public class QAPageForMaintenance extends JPanel implements Style{
 
 	private void delete(String question) {
 
-		try (Connection conn = DriverManager.getConnection(url, username, password)) {
+		try (Connection conn = Database.getConnection()) {
 			System.out.println("DB Connected.");
 
-			Statement stat = conn.createStatement();
+			String query = "DELETE FROM `Q&A` WHERE Question = ?";
 
-			String query = "DELETE FROM `Q&A` WHERE Question='" + question + "'";
-
-			stat.execute(query);
-
-			stat.close();
+			try (PreparedStatement stat = conn.prepareStatement(query)) {
+				stat.setString(1, question);
+				stat.executeUpdate();
+			}
 
 			System.out.println("Delete Succeed");
 		} catch (SQLException e) {

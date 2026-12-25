@@ -81,8 +81,6 @@ public class MaintenancePage extends JFrame{
 		// 設定初始畫面
 		cardLayout.show(mainPanel, "MaintenancePage");
 
-		setVisible(true);
-
 		JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 		JButton backButton = new JButton("返回首頁");
 		backButton.addActionListener(e -> {
@@ -90,10 +88,10 @@ public class MaintenancePage extends JFrame{
 			new StartPage();
 		});
 
-		add(bottomPanel, BorderLayout.SOUTH);
+		bottomPanel.add(backButton);
+		maintenancePanel.add(bottomPanel, BorderLayout.SOUTH);
 
-		
-		add(bottomPanel, BorderLayout.SOUTH);
+		setVisible(true);
 
 	}
 

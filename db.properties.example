@@ -1,0 +1,4 @@
+# 複製成 db.properties 後填入自己的資料庫資訊；db.properties 不會被提交到 Git
+db.url=jdbc:mysql://localhost:3306/repair_system?serverTimezone=Asia/Taipei
+db.user=your-user
+db.password=your-password

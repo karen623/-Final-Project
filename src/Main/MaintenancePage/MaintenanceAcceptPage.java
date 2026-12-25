@@ -1,4 +1,6 @@
 package Main.MaintenancePage;
+
+import Main.Database;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
@@ -6,12 +8,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.*;
 public class MaintenanceAcceptPage extends JPanel {
-	//連接資料庫
-	String server = "jdbc:mysql://140.119.19.73:3315/";
-	String database = "TG09";
-	String username = "TG09";
-	String password = "hGykqi";
-	String url = server + database + "?useSSL=false&serverTimezone=UTC";
   
 	private JPanel reportListPanel;
 	private int maintenanceId;
@@ -45,7 +41,7 @@ public class MaintenanceAcceptPage extends JPanel {
 	//載入尚未被接受的報修案件
    private void loadUnacceptedReports() {
        reportListPanel.removeAll();
-       try (Connection conn = DriverManager.getConnection(url, username, password)) {
+       try (Connection conn = Database.getConnection()) {
            //排除已經在accept cases裡面的
        	String sql = """
                SELECT r.id, r.description_place, r.description_situation,
@@ -92,7 +88,7 @@ public class MaintenanceAcceptPage extends JPanel {
    }
    //實際執行寫入 accepted_cases 資料表
    private void acceptReport(int reportId) {
-		try (Connection conn = DriverManager.getConnection(url, username, password)) {
+		try (Connection conn = Database.getConnection()) {
 			String sql = "INSERT INTO accepted_cases (report_id, maintenance_id, accepted_at) VALUES (?, ?, NOW())";
 			PreparedStatement ps = conn.prepareStatement(sql);
 			//利用maintenanceid記錄在資料表

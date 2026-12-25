@@ -1,11 +1,11 @@
 package Main.UserPage;
 
+import Main.Database;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -50,9 +50,6 @@ public class UserPage{
 	private static VBox progressBoxContent;
 	private static VBox noticeContentBox;
 	
-	static String url = "jdbc:mysql://140.119.19.73:3315/TG09";
-	static String dbUser = "TG09";
-	static String dbPassword = "hGykqi";
 	
 	static Font titleFont = new Font("Microsoft JhengHei", Font.BOLD, 40);
     static Font contentFont = new Font("Microsoft JhengHei", Font.PLAIN, 20);
@@ -202,7 +199,7 @@ public class UserPage{
     public static void updateLatestAnnouncements() {
         Platform.runLater(() -> {
             noticeContentBox.getChildren().clear();
-            try (Connection conn = DriverManager.getConnection(url, dbUser, dbPassword)) {
+            try (Connection conn = Database.getConnection()) {
                 String query = "SELECT Title, Content FROM Announce ORDER BY ID DESC LIMIT 10";
                 PreparedStatement stmt = conn.prepareStatement(query);
                 ResultSet rs = stmt.executeQuery();
@@ -246,7 +243,7 @@ public class UserPage{
   	 public static void updateTopQueriedReports() {
   		Platform.runLater(() -> {	//原本跑error但加這個就好了，跟上次有點像但不完全一樣
              progressBoxContent.getChildren().clear();	//把舊排名清掉
-             try (Connection conn = DriverManager.getConnection(url, dbUser, dbPassword)) {
+             try (Connection conn = Database.getConnection()) {
                  String query = "SELECT id, query_count FROM reports ORDER BY query_count DESC LIMIT 10";	//選查詢次數最多的前10筆
                  PreparedStatement stmt = conn.prepareStatement(query);
                  ResultSet rs = stmt.executeQuery();
